@@ -182,10 +182,28 @@ Version du jeu : Odin 4, Baldr 4, Freyr 2 Héros. Environ 300 parties par dieu e
 - **Règle de l'auteur :** tous les Événements coûtent au moins 2.
 - Deck en annexe A.
 
-**Iðunn** (lieu de score : Brunnakr) : 3 P / 6 O / 3 É
-- Ívaldi (P, Équipement), Sons of Ívaldi (P, Équipement), Elli (P, Destin)
-- Golden Apples (O, Artefact), Eski (O, Artefact), The Nut (O), Apple Tree of Asgard (O), Healing Herbs (O), Seeds of Youth (O)
-- The Abduction of Iðunn (É, Animal), The Gods Grow Old (É, Destin), Return to Asgard (É)
+**Iðunn, Déesse de la Jeunesse : conçue le 21 décembre, codée hors de l'app (`idunn.js`, moteur et IA seulement), en cours de mesure.**
+- **Deck annexe :** 5 cartes **Pommes d'or**, face cachée à côté du deck (inspiré des Invocations de Dr Strange dans Marvel Champions). Deck vide : on remélange la défausse des Pommes. Iðunn a donc 13 cartes de deck + 5 Pommes.
+- **Pouvoir :** +2 Héros (valeur en test), puis piocher la Pomme du dessus et choisir : la **croquer** (effet, puis défausse des Pommes) ou la **planter** (face visible sur Brunnakr). **Départ : 4 Héros.**
+- **Carte de score Brunnakr :** chaque Pomme plantée rapporte son propre score en fin de partie (« Score your planted Golden Apples »).
+- **Les 5 Pommes** (croquer / planter) : Youth (reprendre en main 1 carte de sa défausse / 2 PV par Personnage au Valhalla) ; Vigor (+1 Attaque et +1 Héros / 2 PV par Élite vaincue) ; Renewal (+3 Héros / 1 PV par Pomme plantée, elle comprise) ; Wisdom (piocher 1 carte de plus pour la manche suivante / 2 PV par Monde protégé) ; Grace (la carte mise de côté coûte 3 de moins pour le Valhalla / 1 PV par Objet au Valhalla).
+- **Consignes de l'auteur :** tout doit se compter à vue (jeu physique : pas d'effet à mémoriser) ; une seule carte du deck marque des points avec les Pommes (Apple Tree) ; pas d'effet qui retire la Pomme ou punit le joueur ; pas de 1 PV fixe ; textes d'effets sans note de thème ; sur la carte de score, on écrit la fonction du dieu, pas le nom du pouvoir.
+- **Deck** (3 P / 6 O / 3 É, tags Équipement 2, Destin 2, Artefact 2, Animal 1, coûts 31) :
+  - Ívaldi (P, Équipement, 3, bonus Artefact, 2 PV/Artefact) : +1 Héros, +1 par Équipement
+  - Sons of Ívaldi (P, Équipement, 4, bonus Équipement + Artefact, 4 PV) : +1 Héros, +1 par Artefact
+  - Elli (P, Destin, 2, bonus Géant, 4 PV) : +2 Héros ; on peut défausser la Pomme du dessus
+  - Golden Apples (O, Artefact, 3, bonus Personnage, 3 PV) : +1 Héros, piocher 1 Pomme en plus
+  - Eski (O, Artefact, 2, bonus Objet, 3 PV) : +1 Héros ; regarder les 2 Pommes du dessus, en utiliser 1, l'autre dessous
+  - The Nut (O, 2, Déverrouillage, 3 PV) : +1 Héros ; ce tour-ci, la Pomme est croquée et plantée
+  - Apple Tree of Asgard (O, 4, 2 PV par Pomme plantée) : +1 Héros, remélanger la défausse des Pommes dans leur deck
+  - Healing Herbs (O, 2, bonus Mort-vivant, 3 PV) : +1 Héros, reprendre en main 1 carte bannie ou de sa défausse
+  - Seeds of Youth (O, 1, 2 PV) : +1 Héros, +1 par Pomme plantée
+  - The Abduction of Iðunn (É, Animal, 3, bonus Bête, 3 PV) : +1 Attaque
+  - The Gods Grow Old (É, Destin, 3, bonus Mort-vivant, 2 PV/Destin) : +1 Héros, +1 par Pomme dans la défausse des Pommes
+  - Return to Asgard (É, 2, bonus Monde, 2 PV/Monde) : +1 Héros, reprendre la dernière Pomme défaussée et la croquer ou la planter
+- **Code :** `idunn.js` (DK.Idunn, Pommes, effets, IA croquer/planter réglée par `IDK`), inclus dans `engine.js` par `mkengine.py`, **pas** dans `build.py`. Mesure : `node src/simI.js 300 4 Idunn 'IDK.hero=2'`. Les cartes « reprendre en main » excluent les cartes jouées ce tour-ci.
+- **Mesures du 21 décembre (4 joueurs, 100 parties par réglage) :** sans Héros au pouvoir et avec les premiers effets, 0 à 2 % de victoires (économie trop faible) ; les Pommes plantées valaient trop (Brunnakr 26 PV) ; croquer était toujours moins bon. Avec les valeurs ci-dessus et +2 Héros au pouvoir : 21 à 28 % (équilibre 25 %).
+- **Mesure de référence (300 parties par ligne, réglages par défaut `IDK.hero=2`, `IDK.eat=1.3`) :** 4 joueurs 28 % (équilibre 25 %), 3 joueurs 33 % (33 %), 2 joueurs 55 % (50 %). Environ 90 PV, comme les autres dieux. Brunnakr environ 16 PV avec 3,8 Pommes plantées. PV moyens d'une Pomme plantée : Vigor 5,5 et Wisdom 5,5, Renewal 4,2, Youth 3,1 et Grace 2,8 (ces deux-là pourraient monter).
 
 **Njörd** (lieu de score : Nóatún) : 4 P / 5 O / 3 É
 - Nerthus (P), Hœnir (P, Gloire), The Sailors (P, Guerrier), The Fishermen (P, Animal)
