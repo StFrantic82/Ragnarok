@@ -544,6 +544,108 @@ function lokiPanel(){const n=S.lk.L.length,danger=n>=LOKI_MAX-1;
  <div style="display:grid;grid-template-columns:repeat(2,94px);gap:4px">${S.lk.L.map(c=>ch2(c)).join('')||'<span class=m>No Loki in play.</span>'}</div></div>`}
 </script>
 <script>
+// ===== Iðunn : deck annexe de 5 Pommes d'or =====
+// Pouvoir : +2 Héros, puis piocher la Pomme du dessus et la croquer (effet, puis défausse des Pommes) ou la planter (Brunnakr).
+// Score Brunnakr : chaque Pomme plantée rapporte son score en fin de partie.
+DK.Idunn={h:4,s:'',c:`Idunn|G||0|||idunn
+Ívaldi|C|Equipment|3|Artefact|2/Artefact|1/1/Equipment
+Sons of Ívaldi|C|Equipment|4|Equipment&Artefact|4|1/1/Artefact
+Elli|C|Destiny|2|Giant|4|elli
+Golden Apples|I|Artefact|3|Character|3|apdraw
+Eski|I|Artefact|2|Item|3|eski
+The Nut|I||2|Unl|3|nut
+Apple Tree of Asgard|I||4||2/Planted|tree
+Healing Herbs|I||2|Undead|3|herbs
+Seeds of Youth|I||1||2|1/1/Planted
+The Abduction of Iðunn|E|Animal|3|Beast|3|Atk
+The Gods Grow Old|E|Destiny|3|Undead|2/Destiny|1/1/Eaten
+Return to Asgard|E||2|World|2/World|return`};
+const APPLES=[{n:'Apple of Youth',k:'youth',ps:'2/Character',eat:'Take 1 card from your discard pile into your hand',plant:'2 VP per Character in your Valhalla'},
+ {n:'Apple of Vigor',k:'vigor',ps:'2/Elite',eat:'+1 Attack and +1 Hero',plant:'2 VP per Elite Creature defeated'},
+ {n:'Apple of Renewal',k:'renewal',ps:'1/Planted',eat:'+3 Heroes',plant:'1 VP per planted Apple (this one included)'},
+ {n:'Apple of Wisdom',k:'wisdom',ps:'2/World',eat:'Draw 1 extra card at the end of the round',plant:'2 VP per protected World'},
+ {n:'Apple of Grace',k:'grace',ps:'1/Item',eat:'Your card set aside costs 3 less to send to Valhalla',plant:'1 VP per Item in your Valhalla'}];
+// réglages de l'IA d'Iðunn (validés au simulateur le 21 décembre)
+var IDK={hero:2,eat:1.3,rate:{Character:.3,Elite:.35,World:.35,Item:.45,Planted:.35},ev:{youth:2.6,vigor:3.2,renewal:2.3,wisdom:3,grace:1.6},mill:2.2};
+const IDN={};
+(()=>{
+ const isI=p=>!!p.apD;
+ const CN=cnt;cnt=function(p,k){if(k=='Planted')return p.apP?p.apP.length:0;if(k=='Eaten')return p.apX?p.apX.length:0;return CN(p,k)};
+ const NG=newGame;newGame=function(){const r=NG.apply(this,arguments);S.ps.forEach(p=>{if(p.n=='Idunn'){p.apD=shuf(APPLES.map(a=>a.k));p.apX=[];p.apP=[]}});return r};
+ // les décisions anticipées de l'IA ne doivent pas connaître l'ordre des Pommes
+ const FG=fog;fog=function(st,p){const r=FG(st,p);st.ps.forEach(q=>{if(q.apD)q.apD=shuf(q.apD)});return r};
+ const A=k=>APPLES.find(a=>a.k==k);IDN.A=A;
+ const refill=p=>{if(!p.apD.length&&p.apX.length){p.apD=shuf(p.apX);p.apX=[];log(p.n+' reshuffles the Golden Apples')}};
+ const apDraw=p=>{refill(p);return p.apD.pop()||null};
+ // valeur estimée d'une Pomme plantée (projection jusqu'à la fin de partie) et d'une Pomme croquée
+ const plantV=(p,k)=>{const a=A(k),s=a.ps.split('/'),m=+s[0],key=s[1],R=Math.max(0,7-S.rd);let c=cnt(p,key)+(key=='Planted'?1:0);c+=R*(IDK.rate[key]||.3);return m*c};
+ const eatV=(p,k)=>{const R=Math.max(0,7-S.rd);let v=IDK.ev[k];
+  if(k=='grace'){const c=p.aside;v=c&&c.t!='God'?Math.min(3,cardCost(p,c))*.8:0}
+  if(k=='youth'&&!(p._pool||[]).length)v=0;
+  if(k=='renewal'||k=='wisdom'||k=='youth')v*=R>0?1:.2;
+  return v*IDK.eat};
+ const aVal=(p,k)=>Math.max(eatV(p,k),plantV(p,k));
+ const cval=(p,c)=>c.t=='God'?6:cv(p,c)+c.cost*.4+Math.max(0,val(p,c.eff));
+ const bestCard=(p,pool)=>pool.length?pool.reduce((a,b)=>cval(p,b)>cval(p,a)?b:a):null;
+ // --- actions (communes à l'IA et au joueur) ---
+ function take(p,c){if(!c)return;const b=p.ban.indexOf(c);if(b>=0)p.ban.splice(b,1);else{const d=p.disc.indexOf(c);if(d>=0)p.disc.splice(d,1)}const i=p._pool.indexOf(c);if(i>=0)p._pool.splice(i,1);p._back.push(c);log(p.n+' takes '+c.n+' back into hand')}
+ function eat(p,k){
+  if(k=='youth'){if(p._ui)p.idq.unshift({t:'youth'});else take(p,bestCard(p,p._pool))}
+  if(k=='vigor'){p.atk++;p.h+=1}
+  if(k=='renewal')p.h+=3;
+  if(k=='wisdom')p.wis=(p.wis||0)+1;
+  if(k=='grace')p.grace=(p.grace||0)+3}
+ function use(p,k,mode){if(!k)return;
+  if(mode=='both'){eat(p,k);p.apP.push(k);log(p.n+' eats and plants '+A(k).n);return}
+  if(mode=='plant'){p.apP.push(k);log(p.n+' plants '+A(k).n)}else{eat(p,k);p.apX.push(k);log(p.n+' eats '+A(k).n)}}
+ const aiMode=(p,k,nut)=>nut?'both':plantV(p,k)>eatV(p,k)?'plant':'eat';
+ const RH=resolveHand;resolveHand=function(p){
+  if(!isI(p)){p.grace=0;return RH(p)}
+  p.grace=0;p.wis=0;p._back=[];p._pool=p.disc.slice();p.idq=[];
+  const H=p.hand.map(c=>c.eff),has=e=>H.filter(x=>x==e).length,god=H.includes('idunn');
+  RH(p);if(p.pend)return;
+  if(god)p.h-=2-(IDK.hero||0);
+  p.h+=has('eski')+has('nut')+has('herbs')+has('return')+has('apdraw');
+  if(has('tree')){p.h+=1;p.apD=shuf([...p.apD,...p.apX]);p.apX=[];log(p.n+' (Apple Tree) reshuffles the Golden Apples')}
+  if(has('elli'))p.h+=2;
+  // étapes à résoudre dans l'ordre
+  const q=[];if(has('elli'))q.push({t:'elli'});if(god)q.push({t:has('eski')?'eski':'draw'});
+  for(let i=0;i<has('apdraw');i++)q.push({t:'draw'});if(has('return'))q.push({t:'return'});if(has('herbs'))q.push({t:'herbs'});
+  p._nut=has('nut')>0;
+  if(p.human&&!S.mp&&!S.spect&&typeof document!='undefined'){p.idq=q;p._ui=1;return}
+  p._ui=0;
+  q.forEach(s=>{
+   if(s.t=='elli'){refill(p);const t=p.apD[p.apD.length-1];if(t&&aVal(p,t)<IDK.mill){p.apX.push(p.apD.pop());log(p.n+' (Elli) discards '+A(t).n)}}
+   if(s.t=='draw'||s.t=='eski'){let k;if(s.t=='eski'){refill(p);const two=[p.apD.pop(),p.apD.pop()].filter(Boolean);if(two.length==2){const j=aVal(p,two[0])>=aVal(p,two[1])?0:1;p.apD.unshift(two[1-j]);k=two[j]}else k=two[0]||apDraw(p)}else k=apDraw(p);
+    if(k){use(p,k,aiMode(p,k,p._nut));p._nut=false}}
+   if(s.t=='return'&&p.apX.length){const k=p.apX.pop();use(p,k,aiMode(p,k,p._nut));p._nut=false}
+   if(s.t=='herbs')take(p,bestCard(p,[...p.ban,...p._pool]))});
+  p.hand.push(...p._back);p._back=[]};
+ const CC=cc;cc=function(p,base,at,type){const r=CC(p,base,at,type);return type=='v'&&p.grace?Math.max(0,r-p.grace):r};
+ // Sagesse : piocher 1 carte de plus en fin de manche
+ const DR=draw;draw=function(p){DR(p);if(p.wis){p.wis=0;const c=drawOne(p);if(c)p.hand.push(c)}};
+ const SC=score;score=function(p){const r=SC(p);if(p.apP&&p.apP.length){const x=p.apP.reduce((s,k)=>s+val(p,A(k).ps),0);r.d+=x;r.t+=x}return r};
+ // --- joueur humain : une étape à la fois (phase 'idunn') ---
+ const PR=pickResolve;pickResolve=function(){PR.apply(this,arguments);const me=S.ps[0];if(me&&me._ui){S.phase='idunn';idNext()}};
+ function idNext(){const p=S.ps[0];S.idc=null;
+  while(p.idq.length){const s=p.idq.shift();
+   if(s.t=='elli'){refill(p);const t=p.apD[p.apD.length-1];if(t){S.idc={t:'elli',k:t};return}}
+   if(s.t=='draw'){const k=apDraw(p);if(k){if(p._nut){use(p,k,'both');p._nut=false;continue}S.idc={t:'apple',k};return}}
+   if(s.t=='eski'){refill(p);const two=[p.apD.pop(),p.apD.pop()].filter(Boolean);if(two.length==2){S.idc={t:'eski',two};return}const k=two[0]||apDraw(p);if(k){if(p._nut){use(p,k,'both');p._nut=false;continue}S.idc={t:'apple',k};return}}
+   if(s.t=='return'&&p.apX.length){const k=p.apX.pop();if(p._nut){use(p,k,'both');p._nut=false;continue}S.idc={t:'apple',k,ret:1};return}
+   if(s.t=='herbs'&&(p.ban.length||p._pool.length)){S.idc={t:'herbs'};return}
+   if(s.t=='youth'&&p._pool.length){S.idc={t:'youth'};return}}
+  p.hand.push(...p._back);p._back=[];p._ui=0;S.phase='place'}
+ IDN.choose=function(mode){const p=S.ps[0],c=S.idc;if(S.phase!='idunn'||!c)return;
+  if(c.t=='elli'){if(mode=='discard'){p.apX.push(p.apD.pop());log(p.n+' (Elli) discards '+A(c.k).n)}return idNext()}
+  if(c.t=='apple'){use(p,c.k,mode);return idNext()}};
+ IDN.eski=function(j){const p=S.ps[0],c=S.idc;if(S.phase!='idunn'||!c||c.t!='eski')return;p.apD.unshift(c.two[1-j]);const k=c.two[j];
+  if(p._nut){use(p,k,'both');p._nut=false;return idNext()}S.idc={t:'apple',k}};
+ IDN.pool=p=>S.idc&&S.idc.t=='herbs'?[...p.ban,...p._pool]:p._pool;
+ IDN.pick=function(j){const p=S.ps[0],c=S.idc;if(S.phase!='idunn'||!c)return;const pool=IDN.pool(p);if(j>=0&&pool[j])take(p,pool[j]);idNext()};
+})();
+</script>
+<script>
 // ===== Suivi des parties (enregistrement dans la base de l'artefact + vue Stats) =====
 let VIEW='', DB=null, STATS=null, PSEUDO='';try{PSEUDO=localStorage.getItem('rg_pseudo')||''}catch(e){}
 const setPseudo=v=>{PSEUDO=v.trim().slice(0,30);try{localStorage.setItem('rg_pseudo',PSEUDO)}catch(e){}};
@@ -761,7 +863,7 @@ function rulesHTML(){return`<div class=rl><h2>📜 Ragnarök — Full rules</h2>
 <div class=box><b>Goal.</b> As a god of Asgard, you face the Creatures of Ragnarök for 7 rounds. Send cards to Valhalla, defeat Creatures and protect the Worlds to score the most Victory Points (VP). Heroes are the currency of the game: you earn them with your cards and spend them to do everything else.</div>
 <h3>1. Setup</h3><ul>
 <li>Each player chooses a god and takes its 13-card deck (the god card + 12 cards) and its scoring card. Shuffle your deck and draw <b>4 cards</b>.</li>
-<li>Each player starts with the number of Heroes shown on their scoring card (Baldr 4, Freyja 4, Odin 4, Tyr 4, Freyr 2, Frigg 2, Heimdall 2, Thor 2).</li>
+<li>Each player starts with the number of Heroes shown on their scoring card (Baldr 4, Freyja 4, Iðunn 4, Odin 4, Tyr 4, Freyr 2, Frigg 2, Heimdall 2, Thor 2).</li>
 <li>Shuffle the Creatures and the Worlds. Make <b>3 rows</b>: a World in the middle with <b>2 Creatures on each side</b>.</li>
 <li><b>Frigg</b> sets up differently: draw 2 cards (not Frigg), banish one (+2 Heroes), shuffle the other back into the deck, then draw 4 cards.</li></ul>
 <h3>2. The cards</h3><ul>
@@ -787,7 +889,7 @@ function rulesHTML(){return`<div class=rl><h2>📜 Ragnarök — Full rules</h2>
 <tr><td><b>Freyja</b>, Goddess of Love</td><td>+1 Hero, and depending on your Characters in Valhalla: 1+ → +1 Hero, 2+ → +1 Attack, 3+ → unlock (attack any Creature).</td><td>5 × complete set Giant + Beast + Undead</td></tr>
 <tr><td><b>Freyr</b>, God of Prosperity</td><td>+1 Hero and <b>Prosperity</b>: place up to 5 Heroes on your scoring card; at the end of your turn, take them back and gain as many.</td><td>2 × Heroes left (max 6)</td></tr>
 <tr><td><b>Frigg</b>, Queen of the Ases</td><td><b>Loom</b>: gain 2 Heroes, or return one of your banished cards to your Valhalla for free.</td><td>4 × your most numerous card type</td></tr>
-<tr><td><b>Heimdall</b>, Guardian of the Worlds</td><td>+1 Hero, and this round every cost involving a tag ${tagsIcons()} is reduced by 1.</td><td>2 × different tags</td></tr>
+<tr><td><b>Heimdall</b>, Guardian of the Worlds</td><td>+1 Hero, and this round every cost involving a tag ${tagsIcons()} is reduced by 1.</td><td>2 × different tags</td></tr><tr><td><b>Iðunn</b>, Goddess of Youth</td><td>+2 Heroes, then draw the top card of her <b>Golden Apples</b> deck (5 cards): <b>eat</b> it (apply its effect, then discard it) or <b>plant</b> it on Brunnakr. Empty deck: shuffle its discard pile.</td><td>Each planted Apple scores its own condition</td></tr>
 <tr><td><b>Odin</b>, Allfather</td><td><b>Odin’s eye</b> (before setting a card aside): discard 1 card, then draw 2.</td><td>4 × protected World</td></tr>
 <tr><td><b>Thor</b>, God of Thunder</td><td>+2 Heroes, and this round the Strength of Elite Creatures is reduced by 1 per Equipment you have.</td><td>3 × Elite Creature</td></tr>
 <tr><td><b>Tyr</b>, God of War</td><td>+2 Heroes, and this round the Strength of each Creature is reduced by 1 per Creature of the same type you have defeated.</td><td>2 × your most numerous Creature type</td></tr></table>
@@ -819,7 +921,7 @@ function rulesHTML_fr(){return`<div class="rl notr"><h2>📜 Ragnarök — Règl
 <div class=box><b>But du jeu.</b> Tu incarnes un dieu d’Asgard et tu affrontes les Créatures du Ragnarök pendant 7 manches. Envoie des cartes au Valhalla, bats des Créatures et protège les Mondes pour marquer le plus de Points de Victoire (PV). Les Héros sont la monnaie du jeu : tu les gagnes avec tes cartes et tu les dépenses pour tout le reste.</div>
 <h3>1. Mise en place</h3><ul>
 <li>Chaque joueur choisit un dieu et prend son deck de 13 cartes (la carte dieu + 12 cartes) et sa carte de score. Mélange ton deck et pioche <b>4 cartes</b>.</li>
-<li>Chaque joueur commence avec le nombre de Héros indiqué sur sa carte de score (Baldr 4, Freyja 4, Odin 4, Tyr 4, Freyr 2, Frigg 2, Heimdall 2, Thor 2).</li>
+<li>Chaque joueur commence avec le nombre de Héros indiqué sur sa carte de score (Baldr 4, Freyja 4, Iðunn 4, Odin 4, Tyr 4, Freyr 2, Frigg 2, Heimdall 2, Thor 2).</li>
 <li>Mélange les Créatures et les Mondes. Forme <b>3 rangées</b> : un Monde au centre avec <b>2 Créatures de chaque côté</b>.</li>
 <li><b>Frigg</b> se prépare autrement : pioche 2 cartes (pas Frigg), bannis-en une (+2 Héros), remélange l’autre dans le deck, puis pioche 4 cartes.</li></ul>
 <h3>2. Les cartes</h3><ul>
@@ -845,7 +947,7 @@ function rulesHTML_fr(){return`<div class="rl notr"><h2>📜 Ragnarök — Règl
 <tr><td><b>Freyja</b>, Déesse de l’Amour</td><td>+1 Héros, et selon tes Personnages au Valhalla : 1+ → +1 Héros, 2+ → +1 Attaque, 3+ → déverrouillage (attaquer n’importe quelle Créature).</td><td>5 × série complète Géant + Bête + Mort-vivant</td></tr>
 <tr><td><b>Freyr</b>, Dieu de la Prospérité</td><td>+1 Héros et <b>Prospérité</b> : place jusqu’à 5 Héros sur ta carte de score ; à la fin de ton tour, reprends-les et gagnes-en autant.</td><td>2 × Héros restants (max 6)</td></tr>
 <tr><td><b>Frigg</b>, Reine des Ases</td><td><b>Métier à tisser</b> : gagne 2 Héros, ou remets gratuitement une de tes cartes bannies dans ton Valhalla.</td><td>4 × ton type de carte le plus nombreux</td></tr>
-<tr><td><b>Heimdall</b>, Gardien des Mondes</td><td>+1 Héros, et cette manche tout coût lié à un tag ${tagsIcons()} est réduit de 1.</td><td>2 × tags différents</td></tr>
+<tr><td><b>Heimdall</b>, Gardien des Mondes</td><td>+1 Héros, et cette manche tout coût lié à un tag ${tagsIcons()} est réduit de 1.</td><td>2 × tags différents</td></tr><tr><td><b>Iðunn</b>, Déesse de la Jeunesse</td><td>+2 Héros, puis pioche la carte du dessus de son deck de <b>Pommes d’or</b> (5 cartes) : la <b>croquer</b> (appliquer son effet, puis la défausser) ou la <b>planter</b> sur Brunnakr. Deck vide : mélanger sa défausse.</td><td>Chaque Pomme plantée rapporte selon sa condition</td></tr>
 <tr><td><b>Odin</b>, Père de tous</td><td><b>L’œil d’Odin</b> (avant de mettre une carte de côté) : défausse 1 carte, puis pioches-en 2.</td><td>4 × Monde protégé</td></tr>
 <tr><td><b>Thor</b>, Dieu du Tonnerre</td><td>+2 Héros, et cette manche la Force des Créatures Élites est réduite de 1 par Équipement que tu possèdes.</td><td>3 × Créature Élite</td></tr>
 <tr><td><b>Tyr</b>, Dieu de la Guerre</td><td>+2 Héros, et cette manche la Force de chaque Créature est réduite de 1 par Créature du même type que tu as vaincue.</td><td>2 × ton type de Créature le plus nombreux</td></tr></table>
@@ -1252,7 +1354,7 @@ function mpOpen(){VIEW='mp';if(!MP.on)MP.stage='menu';R();scrollTo(0,0)}
 // ---------- Écrans ----------
 function mpLink(){return (MP_TEST?location.href.split('#')[0]:MP_URL)+'#join-'+MP.code}
 function mpCopy(t,el){try{navigator.clipboard.writeText(t).then(()=>{if(el){const o=el.textContent;el.textContent='✓ '+MPT('Copied','Copié');setTimeout(()=>el.textContent=o,1500)}}).catch(()=>{})}catch(e){}}
-function mpGodGrid(){const mine=MP.players[MP.seat]&&MP.players[MP.seat].god,gods=Object.keys(DK).sort((a,b)=>a.localeCompare(b));
+function mpGodGrid(){const mine=MP.players[MP.seat]&&MP.players[MP.seat].god,gods=Object.keys(DK).filter(g=>g!='Idunn').sort((a,b)=>a.localeCompare(b));
  return`<div class=hm-gods style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${gods.map(g=>{const who=MP.players.findIndex(p=>p.god==g),taken=who>=0&&who!=MP.seat;
   return`<button class="hm-god${g==mine?' on':''}" ${taken?'disabled':''} onclick="mpPickGod(${g==mine?'null':`'${g}'`})" style="${taken?'opacity:.35;cursor:not-allowed':''}">${typeof godInfo=='function'&&!taken?`<div class=hm-tip>${godInfo(g)}</div>`:''}${IMG[g+'|S']?`<img src="${IMG[g+'|S']}" alt="">`:`<div style="aspect-ratio:1028/661;border-radius:10px;background:#cdbf9f;display:flex;align-items:center;justify-content:center;font:700 18px Cinzel,Georgia,serif">${g}</div>`}<span>${g}${taken?' · '+esc(MP.players[who].name):''}</span></button>`}).join('')}</div>`}
 function renderMP(A){let h=`<div class="hm notr" style="text-align:left;max-width:860px"><p><button class=hm-sec onclick="${MP.on?'mpLeave()':"VIEW='';R()"}">← ${MPT('Home','Accueil')}</button></p><h2 style="font-family:Cinzel,Georgia,serif;text-align:center">🌐 ${MPT('Online multiplayer','Multijoueur en ligne')}</h2>`;
@@ -1604,5 +1706,100 @@ function translateNode(root){if(LANG=='en'||!root)return;
   const go=()=>{const a=document.getElementById('app');if(a)mo.observe(a,{childList:true,subtree:true})};if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',go);else go()}catch(e){}})();
 function langSwitch(){return`<div class=notr style="position:absolute;top:10px;right:12px;z-index:5;display:flex;gap:4px;background:rgba(255,255,255,.75);border-radius:999px;padding:3px">${[['en','🇬🇧 EN'],['fr','🇫🇷 FR'],['it','🇮🇹 IT']].map(([k,l])=>`<button onclick="setLang('${k}')" style="border-radius:999px;padding:4px 10px;font-size:13px;${LANG==k?'background:var(--ac);color:#fff':'background:transparent;color:#333'}">${l}</button>`).join('')}</div>`}
 try{if(!S)R()}catch(e){}
+</script>
+<script>
+// ===== Iðunn : interface (visuels provisoires, choix des Pommes, état des Pommes) =====
+(()=>{
+ const T=(en,fr,it)=>typeof LANG!='undefined'&&LANG=='fr'?fr:(typeof LANG!='undefined'&&LANG=='it')?(it||(typeof itT=='function'?itT(en):en)):en;
+ const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ // découpe un texte en lignes d'environ n caractères
+ const wrap=(t,n)=>{const w=t.split(' '),L=[];let l='';w.forEach(x=>{if((l+' '+x).trim().length>n&&l){L.push(l);l=x}else l=(l+' '+x).trim()});if(l)L.push(l);return L};
+ const lines=(L,x,y,fs,lh,attr)=>L.map((l,i)=>`<text x="${x}" y="${y+i*lh}" font-size="${fs}" ${attr||''}>${X(l)}</text>`).join('');
+ const uri=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ const apple=(cx,cy,r,col)=>`<g><path d="M${cx},${cy-r*.55} C${cx-r*1.15},${cy-r*1.25} ${cx-r*1.35},${cy+r*.55} ${cx-r*.35},${cy+r*.95} C${cx-r*.1},${cy+r*1.05} ${cx+r*.1},${cy+r*1.05} ${cx+r*.35},${cy+r*.95} C${cx+r*1.35},${cy+r*.55} ${cx+r*1.15},${cy-r*1.25} ${cx},${cy-r*.55}Z" fill="${col||'#e0a91c'}" stroke="#7a5a0c" stroke-width="${r*.06}"/><path d="M${cx},${cy-r*.5} q${r*.05},-${r*.45} ${r*.25},-${r*.55}" stroke="#5a3d12" stroke-width="${r*.09}" fill="none" stroke-linecap="round"/><path d="M${cx+r*.08},${cy-r*.75} q${r*.45},-${r*.35} ${r*.7},${r*.02} q-${r*.4},${r*.3} -${r*.7},-${r*.02}Z" fill="#4c8a2e"/><ellipse cx="${cx-r*.45}" cy="${cy-r*.05}" rx="${r*.14}" ry="${r*.28}" fill="#fff6c8" opacity=".55"/></g>`;
+ const TCOL={C:'#2f6db5',I:'#c9a227',E:'#c0392b',G:'#6d3f8f'};
+ const TN={C:'Character',I:'Item',E:'Event',G:'Goddess'};
+ const TXT={'Idunn':['','+2 Heroes. Then draw the top Golden Apple: eat it (apply its effect) or plant it on Brunnakr.'],
+  'Ívaldi':['2 VP per Artefact','+1 Hero, +1 per Equipment'],'Sons of Ívaldi':['4 VP','+1 Hero, +1 per Artefact'],
+  'Elli':['4 VP','+2 Heroes. Look at the top Golden Apple: you may discard it.'],'Golden Apples':['3 VP','+1 Hero. Draw 1 more Golden Apple.'],
+  'Eski':['3 VP','+1 Hero. When you draw your Golden Apple this turn, look at the top 2: use 1, put the other at the bottom.'],
+  'The Nut':['3 VP','+1 Hero. This turn, your Golden Apple is eaten and planted.'],
+  'Apple Tree of Asgard':['2 VP per planted Apple','+1 Hero. Shuffle the Golden Apple discard pile back into their deck.'],
+  'Healing Herbs':['3 VP','+1 Hero. Take 1 banished card or 1 card from your discard pile into your hand.'],
+  'Seeds of Youth':['2 VP','+1 Hero, +1 per planted Apple.'],'The Abduction of Iðunn':['3 VP','+1 Attack'],
+  'The Gods Grow Old':['2 VP per Destiny','+1 Hero, +1 per Apple in the Golden Apple discard pile.'],
+  'Return to Asgard':['2 VP per World','+1 Hero. Take back the last discarded Golden Apple: eat it or plant it.']};
+ const BN={Equipment:'Equipment',Artefact:'Artefact',Giant:'Giant',Character:'Character',Item:'Item',Unl:'Unlock',Undead:'Undead',Beast:'Beast',World:'World'};
+ function cardSvg(r){const [n,t,tag,cost,bon,vp,eff]=r,col=TCOL[t],tx=TXT[n]||['',''],god=t=='G';
+  const bonT=bon?(bon=='Unl'?'Valhalla: Unlock':'Valhalla: −1 '+bon.split('&').map(b=>BN[b]||b).join(', −1 ')):'';
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="435" viewBox="0 0 280 435" font-family="Georgia,serif">
+<rect width="280" height="435" rx="14" fill="#f6ecd2"/><rect x="5" y="5" width="270" height="425" rx="11" fill="none" stroke="${col}" stroke-width="6"/>
+<rect x="5" y="5" width="270" height="46" rx="11" fill="${col}"/>
+<text x="140" y="35" font-size="${n.length>18?15:21}" text-anchor="middle" fill="#fff" font-weight="700">${X(god?'Iðunn':n)}</text>
+${god?'':`<circle cx="34" cy="78" r="21" fill="#fff" stroke="${col}" stroke-width="4"/><text x="34" y="86" font-size="23" font-weight="700" text-anchor="middle" fill="#222">${cost}</text>`}
+<text x="${god?140:262}" y="78" font-size="13" text-anchor="${god?'middle':'end'}" fill="#5b4a2c" font-style="italic">${god?'Goddess of Youth':TN[t]+(tag?' · '+tag:'')}</text>
+<rect x="30" y="98" width="220" height="${god?150:120}" rx="8" fill="#e9dcb8" stroke="#bfa877"/>
+${apple(140,god?168:155,god?48:38)}
+<text x="140" y="${god?240:210}" font-size="10" text-anchor="middle" fill="#8a7650">provisional art</text>
+${bonT?`<text x="140" y="${god?268:240}" font-size="14" text-anchor="middle" fill="#3b2f19" font-weight="700">${X(bonT)}</text>`:''}
+${tx[0]?`<rect x="${tx[0].length>10?36:70}" y="252" width="${tx[0].length>10?208:140}" height="28" rx="14" fill="#fff3c2" stroke="#c9a227"/><text x="140" y="271" font-size="15" font-weight="700" text-anchor="middle" fill="#5a4210">${X(tx[0])}</text>`:''}
+<rect x="18" y="${god?285:292}" width="244" height="${god?128:122}" rx="8" fill="#fffaf0" stroke="${col}" stroke-opacity=".5"/>
+${lines(wrap(tx[1],25),140,god?310:318,16,20,'text-anchor="middle" fill="#2a2118"')}
+</svg>`)}
+ function scoreSvg(){return uri(`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="231" viewBox="0 0 360 231" font-family="Georgia,serif">
+<rect width="360" height="231" rx="12" fill="#f6ecd2"/><rect x="4" y="4" width="352" height="223" rx="10" fill="none" stroke="#6d3f8f" stroke-width="5"/>
+<text x="20" y="36" font-size="22" font-weight="700" fill="#3b2a52">Iðunn</text><text x="340" y="36" font-size="15" text-anchor="end" font-style="italic" fill="#3b2a52">Goddess of Youth</text>
+<rect x="20" y="50" width="120" height="120" rx="8" fill="#e9dcb8" stroke="#bfa877"/>${apple(80,110,40)}
+<text x="250" y="72" font-size="17" font-weight="700" text-anchor="middle" fill="#2a2118">Brunnakr</text>
+${lines(wrap('Score your planted Golden Apples',22),250,100,14,18,'text-anchor="middle" fill="#2a2118"')}
+<text x="250" y="150" font-size="12" text-anchor="middle" fill="#5b4a2c">+ 5 Golden Apples deck</text>
+<text x="20" y="205" font-size="15" fill="#2a2118"><tspan fill="#2f6db5" font-weight="700">3</tspan> · <tspan fill="#a98710" font-weight="700">6</tspan> · <tspan fill="#c0392b" font-weight="700">3</tspan>   Start: 4 Heroes</text>
+</svg>`)}
+ function appleSvg(a){return uri(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="340" viewBox="0 0 240 340" font-family="Georgia,serif">
+<rect width="240" height="340" rx="14" fill="#fbf2cf"/><rect x="5" y="5" width="230" height="330" rx="11" fill="none" stroke="#c9a227" stroke-width="5"/>
+${lines(wrap(a.n,18),120,34,19,22,'text-anchor="middle" fill="#5a4210" font-weight="700"')}
+${apple(120,92,34)}
+<rect x="14" y="138" width="212" height="88" rx="8" fill="#fff" stroke="#c0392b"/><text x="24" y="158" font-size="13" font-weight="700" fill="#c0392b">EAT</text>
+${lines(wrap(a.eat,25),120,180,13.5,17,'text-anchor="middle" fill="#2a2118"')}
+<rect x="14" y="234" width="212" height="88" rx="8" fill="#eef6e6" stroke="#4c8a2e"/><text x="24" y="254" font-size="13" font-weight="700" fill="#4c8a2e">PLANT (end of game)</text>
+${lines(wrap(a.plant,25),120,276,13.5,17,'text-anchor="middle" fill="#2a2118"')}
+</svg>`)}
+ const APBACK=uri(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="340" viewBox="0 0 240 340"><rect width="240" height="340" rx="14" fill="#6b4d0f"/><rect x="10" y="10" width="220" height="320" rx="10" fill="none" stroke="#e7c35a" stroke-width="4"/>${apple(120,170,60,'#e7b928')}</svg>`);
+ const AFR={youth:['Reprends en main 1 carte de ta défausse','2 PV par Personnage au Valhalla'],vigor:['+1 Attaque et +1 Héros','2 PV par Élite vaincue'],renewal:['+3 Héros','1 PV par Pomme plantée (celle-ci comprise)'],wisdom:['Pioche 1 carte de plus en fin de manche','2 PV par Monde protégé'],grace:['Ta carte mise de côté coûte 3 de moins pour le Valhalla','1 PV par Objet au Valhalla']};
+ const AIT={youth:['Riprendi in mano 1 carta dei tuoi scarti','2 PV per Personaggio nel Valhalla'],vigor:['+1 Attacco e +1 Eroe','2 PV per Élite sconfitta'],renewal:['+3 Eroi','1 PV per Mela piantata (questa compresa)'],wisdom:['Pesca 1 carta in più a fine round','2 PV per Mondo protetto'],grace:['La carta messa da parte costa 3 in meno per il Valhalla','1 PV per Oggetto nel Valhalla']};
+ const AT=(k,j)=>T(IDN.A(k)[j?'plant':'eat'],AFR[k][j],AIT[k][j]);
+ const APIMG={};APPLES.forEach(a=>APIMG[a.k]=appleSvg(a));
+ try{DK.Idunn.c.split('\n').forEach(l=>{const r=l.split('|');IMG['Idunn|'+r[0]]=cardSvg(r)});IMG['Idunn|S']=scoreSvg()}catch(e){}
+ const apI=(k,w)=>`<img class=simz src="${APIMG[k]}" width=${w||120} title="${X(IDN.A(k).n)}" style="border-radius:8px;vertical-align:middle;box-shadow:0 1px 4px #0005">`;
+ IDN.img=apI;IDN.back=APBACK;
+ // état des Pommes d'un joueur
+ function status(p){if(!p.apD)return'';return`<div style="margin-top:4px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px"><b>🍎 ${T('Golden Apples','Pommes d’or','Mele d’oro')}</b>
+  <span title="${T('Apples left in the deck','Pommes restant dans le deck','Mele rimaste nel mazzo')}"><img src="${APBACK}" width=18 style="vertical-align:middle;border-radius:3px"> ${p.apD.length}</span>
+  <span>· ${T('eaten (discard)','croquées (défausse)','mangiate (scarti)')} ${p.apX.length}</span>
+  <span>· ${T('planted on Brunnakr','plantées sur Brunnakr','piantate su Brunnakr')} ${p.apP.length}${p.apP.length?' :':''}</span>${p.apP.map(k=>`<span title="${X(IDN.A(k).n)} — ${X(AT(k,1))} = ${val(p,IDN.A(k).ps)} ${T('VP','PV','PV')}" style="display:inline-flex;align-items:center;gap:3px">${apI(k,34)}<b>${val(p,IDN.A(k).ps)}</b></span>`).join('')}</div>`}
+ // panneau de choix
+ function panel(){const p=S.ps[0],c=S.idc;if(!c)return'';let h=`<div class="p odn notr" style="border:2px solid #c9a227;background:rgba(201,162,39,.10)"><p style="margin-top:0"><b>🍎 Iðunn</b> — `;
+  const nut=p._nut?` <span class=m>(${T('The Nut: this Apple will be eaten and planted','The Nut : cette Pomme sera croquée et plantée','The Nut: questa Mela sarà mangiata e piantata')})</span>`:'';
+  if(c.t=='elli')h+=T('Elli: here is the top Golden Apple. Discard it, or leave it on top of the deck?','Elli : voici la Pomme du dessus. La défausser, ou la laisser sur le deck ?','Elli: ecco la Mela in cima. Scartarla o lasciarla sul mazzo?')+`</p><div class=row style="align-items:center">${apI(c.k,150)}<button onclick="IDN.choose('discard');R()">${T('Discard it','La défausser','Scartarla')}</button><button onclick="IDN.choose('keep');R()">${T('Leave it on top','La laisser','Lasciarla')}</button></div>`;
+  if(c.t=='eski')h+=T('Eski: choose the Golden Apple you use. The other goes to the bottom of the deck.','Eski : choisis la Pomme que tu utilises. L’autre va sous le deck.','Eski: scegli la Mela che usi. L’altra va in fondo al mazzo.')+nut+`</p><div class=row>${c.two.map((k,j)=>`<span class=clk onclick="IDN.eski(${j});R()">${apI(k,150)}</span>`).join('')}</div>`;
+  if(c.t=='apple'){const a=IDN.A(c.k),pv=val(p,a.ps);h+=(c.ret?T('Return to Asgard: you take back this Golden Apple.','Return to Asgard : tu reprends cette Pomme.','Return to Asgard: riprendi questa Mela.'):T('You draw this Golden Apple. Eat it now, or plant it on Brunnakr for the end of the game?','Tu pioches cette Pomme d’or. La croquer maintenant, ou la planter sur Brunnakr pour la fin de partie ?','Peschi questa Mela d’oro. Mangiarla ora o piantarla su Brunnakr per la fine della partita?'))+`</p>
+   <div class=row style="align-items:center;gap:12px">${apI(c.k,170)}<div style="display:flex;flex-direction:column;gap:8px;max-width:360px">
+   <button onclick="IDN.choose('eat');R()" style="background:#c0392b;text-align:left">🍏 ${T('Eat','Croquer','Mangiare')} : ${X(AT(c.k,0))}</button>
+   <button onclick="IDN.choose('plant');R()" style="background:#4c8a2e;text-align:left">🌱 ${T('Plant','Planter','Piantare')} : ${X(AT(c.k,1))} <span style="opacity:.85">(${T('now','maintenant','ora')} ${pv} ${T('VP','PV','PV')})</span></button></div></div>`}
+  if(c.t=='herbs'||c.t=='youth'){const pool=IDN.pool(p);h+=(c.t=='herbs'?T('Healing Herbs: take 1 banished card or 1 card from your discard pile into your hand.','Healing Herbs : reprends en main 1 carte bannie ou 1 carte de ta défausse.','Healing Herbs: riprendi in mano 1 carta bandita o 1 carta dei tuoi scarti.'):T('Apple of Youth: take 1 card from your discard pile into your hand.','Apple of Youth : reprends en main 1 carte de ta défausse.','Apple of Youth: riprendi in mano 1 carta dei tuoi scarti.'))+` <span class=m>(${T('cards played this round are not available','les cartes jouées ce tour-ci ne sont pas disponibles','le carte giocate in questo round non sono disponibili')})</span></p><div class=row>`+pool.map((x,j)=>`<span class=clk onclick="IDN.pick(${j});R()" style="display:inline-block;position:relative">${ch(x)}${p.ban.includes(x)?`<span style="position:absolute;top:6px;left:6px;background:#333;color:#fff;font:700 11px system-ui;padding:2px 6px;border-radius:8px">${T('banished','bannie','bandita')}</span>`:''}</span>`).join('')+`</div><button onclick="IDN.pick(-1);R()" style="background:var(--mu)">${T('Take nothing','Ne rien reprendre','Non riprendere nulla')}</button>`}
+  return h+`<p class=m style="margin-bottom:0">${status(p)}</p></div>`}
+ const R0=R;R=function(){R0();const Ap=document.getElementById('app');if(!S||!Ap)return;
+  if(S.phase=='idunn'&&!S.spect){const lg=Ap.querySelector('.log');if(lg)lg.insertAdjacentHTML('beforebegin',panel())}
+  S.ps.forEach((p,i)=>{if(!p.apD)return;
+   if(i==0&&!S.spect){const sd=Ap.querySelector('.side');if(sd){const box=document.createElement('div');box.innerHTML=status(p);sd.insertBefore(box,sd.children[3]||null);return}}
+   const pn=[...Ap.querySelectorAll('.p:not(.fw):not(.odn):not(.lkp)')].find(e=>{const b=e.querySelector('b');return b&&b.textContent.trim().startsWith(p.n)});if(pn)pn.insertAdjacentHTML('beforeend',status(p))})};
+ // fiche du dieu, surnom, règles
+ try{GODNICK.Idunn='Goddess of Youth'}catch(e){}
+ try{FR_EXACT['Goddess of Youth']='Déesse de la Jeunesse';if(typeof IT_EXACT!='undefined')IT_EXACT['Goddess of Youth']='Dea della Giovinezza'}catch(e){}
+ try{GODINFO.Idunn={
+  en:['Golden Apples','Played, she gives +2 Heroes, then you draw the top card of her Golden Apples deck (5 cards): eat it (apply its effect, then discard it) or plant it on Brunnakr. When the deck is empty, shuffle its discard pile.','Each planted Golden Apple scores its own condition at the end of the game (Characters, Elites, planted Apples, Worlds or Items).','Plant the Apples whose condition fits your game, and eat the others for their effects. Golden Apples, Eski and Return to Asgard let you draw or pick the Apple you need.'],
+  fr:['Pommes d’or','Jouée, elle donne +2 Héros, puis tu pioches la carte du dessus de son deck de Pommes d’or (5 cartes) : la croquer (appliquer son effet, puis la défausser) ou la planter sur Brunnakr. Quand le deck est vide, mélange sa défausse.','Chaque Pomme d’or plantée rapporte selon sa condition en fin de partie (Personnages, Élites, Pommes plantées, Mondes ou Objets).','Plante les Pommes dont la condition colle à ta partie, et croque les autres pour leurs effets. Golden Apples, Eski et Return to Asgard te font piocher ou choisir la Pomme qu’il te faut.'],
+  it:['Mele d’oro','Giocata, dà +2 Eroi, poi peschi la carta in cima al suo mazzo di Mele d’oro (5 carte): mangiarla (applicare il suo effetto, poi scartarla) o piantarla su Brunnakr. Quando il mazzo è vuoto, mescola i suoi scarti.','Ogni Mela d’oro piantata dà punti secondo la sua condizione a fine partita (Personaggi, Élite, Mele piantate, Mondi od Oggetti).','Pianta le Mele la cui condizione si adatta alla tua partita e mangia le altre per i loro effetti. Golden Apples, Eski e Return to Asgard ti fanno pescare o scegliere la Mela che ti serve.']}}catch(e){}
+})();
 </script>
 </body></html>

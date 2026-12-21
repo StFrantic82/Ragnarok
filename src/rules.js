@@ -6,7 +6,7 @@ function rulesHTML(){return`<div class=rl><h2>📜 Ragnarök — Full rules</h2>
 <div class=box><b>Goal.</b> As a god of Asgard, you face the Creatures of Ragnarök for 7 rounds. Send cards to Valhalla, defeat Creatures and protect the Worlds to score the most Victory Points (VP). Heroes are the currency of the game: you earn them with your cards and spend them to do everything else.</div>
 <h3>1. Setup</h3><ul>
 <li>Each player chooses a god and takes its 13-card deck (the god card + 12 cards) and its scoring card. Shuffle your deck and draw <b>4 cards</b>.</li>
-<li>Each player starts with the number of Heroes shown on their scoring card (Baldr 4, Freyja 4, Odin 4, Tyr 4, Freyr 2, Frigg 2, Heimdall 2, Thor 2).</li>
+<li>Each player starts with the number of Heroes shown on their scoring card (Baldr 4, Freyja 4, Iðunn 4, Odin 4, Tyr 4, Freyr 2, Frigg 2, Heimdall 2, Thor 2).</li>
 <li>Shuffle the Creatures and the Worlds. Make <b>3 rows</b>: a World in the middle with <b>2 Creatures on each side</b>.</li>
 <li><b>Frigg</b> sets up differently: draw 2 cards (not Frigg), banish one (+2 Heroes), shuffle the other back into the deck, then draw 4 cards.</li></ul>
 <h3>2. The cards</h3><ul>
@@ -32,7 +32,7 @@ function rulesHTML(){return`<div class=rl><h2>📜 Ragnarök — Full rules</h2>
 <tr><td><b>Freyja</b>, Goddess of Love</td><td>+1 Hero, and depending on your Characters in Valhalla: 1+ → +1 Hero, 2+ → +1 Attack, 3+ → unlock (attack any Creature).</td><td>5 × complete set Giant + Beast + Undead</td></tr>
 <tr><td><b>Freyr</b>, God of Prosperity</td><td>+1 Hero and <b>Prosperity</b>: place up to 5 Heroes on your scoring card; at the end of your turn, take them back and gain as many.</td><td>2 × Heroes left (max 6)</td></tr>
 <tr><td><b>Frigg</b>, Queen of the Ases</td><td><b>Loom</b>: gain 2 Heroes, or return one of your banished cards to your Valhalla for free.</td><td>4 × your most numerous card type</td></tr>
-<tr><td><b>Heimdall</b>, Guardian of the Worlds</td><td>+1 Hero, and this round every cost involving a tag ${tagsIcons()} is reduced by 1.</td><td>2 × different tags</td></tr>
+<tr><td><b>Heimdall</b>, Guardian of the Worlds</td><td>+1 Hero, and this round every cost involving a tag ${tagsIcons()} is reduced by 1.</td><td>2 × different tags</td></tr><tr><td><b>Iðunn</b>, Goddess of Youth</td><td>+2 Heroes, then draw the top card of her <b>Golden Apples</b> deck (5 cards): <b>eat</b> it (apply its effect, then discard it) or <b>plant</b> it on Brunnakr. Empty deck: shuffle its discard pile.</td><td>Each planted Apple scores its own condition</td></tr>
 <tr><td><b>Odin</b>, Allfather</td><td><b>Odin’s eye</b> (before setting a card aside): discard 1 card, then draw 2.</td><td>4 × protected World</td></tr>
 <tr><td><b>Thor</b>, God of Thunder</td><td>+2 Heroes, and this round the Strength of Elite Creatures is reduced by 1 per Equipment you have.</td><td>3 × Elite Creature</td></tr>
 <tr><td><b>Tyr</b>, God of War</td><td>+2 Heroes, and this round the Strength of each Creature is reduced by 1 per Creature of the same type you have defeated.</td><td>2 × your most numerous Creature type</td></tr></table>
@@ -64,7 +64,7 @@ function rulesHTML_fr(){return`<div class="rl notr"><h2>📜 Ragnarök — Règl
 <div class=box><b>But du jeu.</b> Tu incarnes un dieu d’Asgard et tu affrontes les Créatures du Ragnarök pendant 7 manches. Envoie des cartes au Valhalla, bats des Créatures et protège les Mondes pour marquer le plus de Points de Victoire (PV). Les Héros sont la monnaie du jeu : tu les gagnes avec tes cartes et tu les dépenses pour tout le reste.</div>
 <h3>1. Mise en place</h3><ul>
 <li>Chaque joueur choisit un dieu et prend son deck de 13 cartes (la carte dieu + 12 cartes) et sa carte de score. Mélange ton deck et pioche <b>4 cartes</b>.</li>
-<li>Chaque joueur commence avec le nombre de Héros indiqué sur sa carte de score (Baldr 4, Freyja 4, Odin 4, Tyr 4, Freyr 2, Frigg 2, Heimdall 2, Thor 2).</li>
+<li>Chaque joueur commence avec le nombre de Héros indiqué sur sa carte de score (Baldr 4, Freyja 4, Iðunn 4, Odin 4, Tyr 4, Freyr 2, Frigg 2, Heimdall 2, Thor 2).</li>
 <li>Mélange les Créatures et les Mondes. Forme <b>3 rangées</b> : un Monde au centre avec <b>2 Créatures de chaque côté</b>.</li>
 <li><b>Frigg</b> se prépare autrement : pioche 2 cartes (pas Frigg), bannis-en une (+2 Héros), remélange l’autre dans le deck, puis pioche 4 cartes.</li></ul>
 <h3>2. Les cartes</h3><ul>
@@ -90,7 +90,7 @@ function rulesHTML_fr(){return`<div class="rl notr"><h2>📜 Ragnarök — Règl
 <tr><td><b>Freyja</b>, Déesse de l’Amour</td><td>+1 Héros, et selon tes Personnages au Valhalla : 1+ → +1 Héros, 2+ → +1 Attaque, 3+ → déverrouillage (attaquer n’importe quelle Créature).</td><td>5 × série complète Géant + Bête + Mort-vivant</td></tr>
 <tr><td><b>Freyr</b>, Dieu de la Prospérité</td><td>+1 Héros et <b>Prospérité</b> : place jusqu’à 5 Héros sur ta carte de score ; à la fin de ton tour, reprends-les et gagnes-en autant.</td><td>2 × Héros restants (max 6)</td></tr>
 <tr><td><b>Frigg</b>, Reine des Ases</td><td><b>Métier à tisser</b> : gagne 2 Héros, ou remets gratuitement une de tes cartes bannies dans ton Valhalla.</td><td>4 × ton type de carte le plus nombreux</td></tr>
-<tr><td><b>Heimdall</b>, Gardien des Mondes</td><td>+1 Héros, et cette manche tout coût lié à un tag ${tagsIcons()} est réduit de 1.</td><td>2 × tags différents</td></tr>
+<tr><td><b>Heimdall</b>, Gardien des Mondes</td><td>+1 Héros, et cette manche tout coût lié à un tag ${tagsIcons()} est réduit de 1.</td><td>2 × tags différents</td></tr><tr><td><b>Iðunn</b>, Déesse de la Jeunesse</td><td>+2 Héros, puis pioche la carte du dessus de son deck de <b>Pommes d’or</b> (5 cartes) : la <b>croquer</b> (appliquer son effet, puis la défausser) ou la <b>planter</b> sur Brunnakr. Deck vide : mélanger sa défausse.</td><td>Chaque Pomme plantée rapporte selon sa condition</td></tr>
 <tr><td><b>Odin</b>, Père de tous</td><td><b>L’œil d’Odin</b> (avant de mettre une carte de côté) : défausse 1 carte, puis pioches-en 2.</td><td>4 × Monde protégé</td></tr>
 <tr><td><b>Thor</b>, Dieu du Tonnerre</td><td>+2 Héros, et cette manche la Force des Créatures Élites est réduite de 1 par Équipement que tu possèdes.</td><td>3 × Créature Élite</td></tr>
 <tr><td><b>Tyr</b>, Dieu de la Guerre</td><td>+2 Héros, et cette manche la Force de chaque Créature est réduite de 1 par Créature du même type que tu as vaincue.</td><td>2 × ton type de Créature le plus nombreux</td></tr></table>

@@ -182,7 +182,7 @@ Version du jeu : Odin 4, Baldr 4, Freyr 2 Héros. Environ 300 parties par dieu e
 - **Règle de l'auteur :** tous les Événements coûtent au moins 2.
 - Deck en annexe A.
 
-**Iðunn, Déesse de la Jeunesse : conçue le 21 décembre, codée hors de l'app (`idunn.js`, moteur et IA seulement), en cours de mesure.**
+**Iðunn, Déesse de la Jeunesse : conçue et ajoutée à l'app le 21 décembre (jouable en solo et par l'IA, pas encore en ligne).**
 - **Deck annexe :** 5 cartes **Pommes d'or**, face cachée à côté du deck (inspiré des Invocations de Dr Strange dans Marvel Champions). Deck vide : on remélange la défausse des Pommes. Iðunn a donc 13 cartes de deck + 5 Pommes.
 - **Pouvoir (validé par l'auteur le 21 décembre) :** +2 Héros, puis piocher la Pomme du dessus et choisir : la **croquer** (effet, puis défausse des Pommes) ou la **planter** (face visible sur Brunnakr). **Départ : 4 Héros.**
 - **Carte de score Brunnakr :** chaque Pomme plantée rapporte son propre score en fin de partie (« Score your planted Golden Apples »).
@@ -201,7 +201,9 @@ Version du jeu : Odin 4, Baldr 4, Freyr 2 Héros. Environ 300 parties par dieu e
   - The Abduction of Iðunn (É, Animal, 3, bonus Bête, 3 PV) : +1 Attaque
   - The Gods Grow Old (É, Destin, 3, bonus Mort-vivant, 2 PV/Destin) : +1 Héros, +1 par Pomme dans la défausse des Pommes
   - Return to Asgard (É, 2, bonus Monde, 2 PV/Monde) : +1 Héros, reprendre la dernière Pomme défaussée et la croquer ou la planter
-- **Code :** `idunn.js` (DK.Idunn, Pommes, effets, IA croquer/planter réglée par `IDK`), inclus dans `engine.js` par `mkengine.py`, **pas** dans `build.py`. Mesure : `node src/simI.js 300 4 Idunn 'IDK.hero=2'`. Les cartes « reprendre en main » excluent les cartes jouées ce tour-ci.
+- **Code :** `idunn.js` (DK.Idunn, Pommes, effets, IA croquer/planter réglée par `IDK`, phase `idunn` pour le joueur humain), chargé après `loki.js` dans `build.py` et dans `engine.js` ; `idunn_ui.js` (visuels provisoires en SVG générés dans le code pour les 13 cartes, Brunnakr et les 5 Pommes ; panneau de choix ; état des Pommes dans la zone du joueur ; fiche du dieu ; surnom) chargé en dernier. Iðunn est exclue du jeu en ligne (`mpGodGrid` dans `mp.js`) tant que les choix des Pommes ne sont pas synchronisés. Règles EN/FR mises à jour (tableau des dieux, Héros de départ).
+- **Joueur humain :** après avoir joué ses cartes, une étape à la fois : Elli (défausser ou laisser la Pomme du dessus), Eski (choisir 1 Pomme sur 2), chaque Pomme (croquer ou planter, avec les PV qu'elle vaudrait maintenant), Youth et Healing Herbs (choisir la carte à reprendre, ou rien). The Nut s'applique tout seul. Les textes des Pommes sont traduits dans les boutons (FR/IT), les cartes restent en anglais.
+- **À fournir par l'auteur :** illustrations des 13 cartes, de Brunnakr et des 5 Pommes (dos compris). Mesure : `node src/simI.js 300 4 Idunn 'IDK.hero=2'`. Les cartes « reprendre en main » excluent les cartes jouées ce tour-ci.
 - **Mesures du 21 décembre (4 joueurs, 100 parties par réglage) :** sans Héros au pouvoir et avec les premiers effets, 0 à 2 % de victoires (économie trop faible) ; les Pommes plantées valaient trop (Brunnakr 26 PV) ; croquer était toujours moins bon. Avec les valeurs ci-dessus et +2 Héros au pouvoir : 21 à 28 % (équilibre 25 %).
 - **Mesure de référence (300 parties par ligne, réglages par défaut `IDK.hero=2`, `IDK.eat=1.3`) :** 4 joueurs 28 % (équilibre 25 %), 3 joueurs 33 % (33 %), 2 joueurs 55 % (50 %). Environ 90 PV, comme les autres dieux. Brunnakr environ 16 PV avec 3,8 Pommes plantées. PV moyens d'une Pomme plantée : Vigor 5,5 et Wisdom 5,5, Renewal 4,2, Youth 3,1 et Grace 2,8 (ces deux-là pourraient monter).
 

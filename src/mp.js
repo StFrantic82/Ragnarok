@@ -121,7 +121,7 @@ function mpOpen(){VIEW='mp';if(!MP.on)MP.stage='menu';R();scrollTo(0,0)}
 // ---------- Écrans ----------
 function mpLink(){return (MP_TEST?location.href.split('#')[0]:MP_URL)+'#join-'+MP.code}
 function mpCopy(t,el){try{navigator.clipboard.writeText(t).then(()=>{if(el){const o=el.textContent;el.textContent='✓ '+MPT('Copied','Copié');setTimeout(()=>el.textContent=o,1500)}}).catch(()=>{})}catch(e){}}
-function mpGodGrid(){const mine=MP.players[MP.seat]&&MP.players[MP.seat].god,gods=Object.keys(DK).sort((a,b)=>a.localeCompare(b));
+function mpGodGrid(){const mine=MP.players[MP.seat]&&MP.players[MP.seat].god,gods=Object.keys(DK).filter(g=>g!='Idunn').sort((a,b)=>a.localeCompare(b));
  return`<div class=hm-gods style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${gods.map(g=>{const who=MP.players.findIndex(p=>p.god==g),taken=who>=0&&who!=MP.seat;
   return`<button class="hm-god${g==mine?' on':''}" ${taken?'disabled':''} onclick="mpPickGod(${g==mine?'null':`'${g}'`})" style="${taken?'opacity:.35;cursor:not-allowed':''}">${typeof godInfo=='function'&&!taken?`<div class=hm-tip>${godInfo(g)}</div>`:''}${IMG[g+'|S']?`<img src="${IMG[g+'|S']}" alt="">`:`<div style="aspect-ratio:1028/661;border-radius:10px;background:#cdbf9f;display:flex;align-items:center;justify-content:center;font:700 18px Cinzel,Georgia,serif">${g}</div>`}<span>${g}${taken?' · '+esc(MP.players[who].name):''}</span></button>`}).join('')}</div>`}
 function renderMP(A){let h=`<div class="hm notr" style="text-align:left;max-width:860px"><p><button class=hm-sec onclick="${MP.on?'mpLeave()':"VIEW='';R()"}">← ${MPT('Home','Accueil')}</button></p><h2 style="font-family:Cinzel,Georgia,serif;text-align:center">🌐 ${MPT('Online multiplayer','Multijoueur en ligne')}</h2>`;
