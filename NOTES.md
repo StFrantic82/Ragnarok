@@ -40,7 +40,7 @@ Document de reprise du projet pour une nouvelle discussion avec Claude. Il résu
 L'app est un seul fichier HTML (`index.html`, à la racine du dépôt) assemblé par `src/build.py` à partir des fichiers sources du dossier `src/`. Commande : `python3 src/build.py`, qui réécrit `index.html`. Ordre d'assemblage :
 
 1. `base.html` : moteur du jeu (decks `DK`, créatures `CR`, Mondes `WD`, plateau, coûts `cc/crCost/cardCost/wCost`, `cnt`, `score`, `R()` rendu).
-2. Images : CIMG (51 créatures), `baldr_img.js` (Baldr, cartes de score Frigg/Freyr/Odin, Freyr), `loki_img.js` (15 Loki). `bragi_img.js` n'est pas inclus pour le moment.
+2. Images : CIMG (51 créatures), `baldr_img.js` (Baldr, cartes de score Frigg/Freyr/Odin, Freyr), `loki_img.js` (15 Loki). `bragi_img.js` (Bragi).
 3. `ai.js` : IA par simulation (valeur `V`, poids `AIW_DEFAULT`, `GPW`, `FPW`), pouvoirs des dieux (`resolveHand`), Odin, Frigg, Lumineux, Prospérité, Mulligan.
 4. `loki.js` : extension Loki.
 5. `track.js` : enregistrement des parties, apprentissage, statistiques, zone de droite, mode IA contre IA, résumé à copier et import.
@@ -175,10 +175,11 @@ Version du jeu : Odin 4, Baldr 4, Freyr 2 Héros. Environ 300 parties par dieu e
 - Sur ces 4 decks : 16 Personnages, 16 Objets, 16 Événements.
 - Sur les 12 decks réunis : **15 fois chaque tag**. Les 8 decks actuels en ont Animal 11, Artefact 11, Destin 12, Équipement 10, Gloire 9, Guerrier 9. Les 4 nouveaux decks ajoutent donc Animal 4, Artefact 4, Destin 3, Équipement 5, Gloire 6, Guerrier 6, soit 7 tags par deck.
 
-**Bragi, Dieu de la Poésie : terminé, retiré de l'app à la demande de l'auteur.** Son deck, son code (`bragi.js`) et des visuels provisoires (`bragi_img.js`, style cartoon plat original) sont prêts. Le remettre revient à ajouter ces deux fichiers dans `build.py`, plus sa ligne dans les règles et son départ « Bragi 5 ».
+**Bragi, Dieu de la Poésie : remis dans l'app le 21 décembre à la demande de l'auteur** (`bragi.js` et `bragi_img.js` dans `build.py`, ligne dans les règles EN/FR, départ « Bragi 5 »). Visuels : la carte du dieu et la carte de score sont celles de l'auteur (21 décembre) ; les 12 autres cartes sont encore provisoires (style cartoon plat original).
+- **Bug corrigé le 21 décembre :** Bragi marquait ses cartes jouées (`c._tmp`) ; depuis l'optimisation de l'IA (objets carte partagés avec les calculs anticipés), ces marques restaient sur les vraies cartes et des cartes envoyées au Valhalla disparaissaient en fin de manche (Bragi tombait à 2 % de victoires). Les cartes temporaires sont maintenant listées par leur nom dans `p._bt`, avec `isTmp(p,c)` (utilisé aussi dans `track.js` et `sim.js`). **Règle pour tout nouveau code : ne jamais modifier un objet carte pendant une partie.**
 - **Pouvoir, Song of Heroes / Chant des Héros (icône : harpe) :** ce tour-ci, les cartes jouées avec Bragi comptent comme si elles étaient dans le Valhalla : leurs bonus et leurs tags s'appliquent. Aucun Héros.
 - **Carte de score (lieu : Valhalla) :** 3 PV par paire de tags identiques. **Départ : 5 Héros.**
-- **Simulation :** environ 86 PV et 36 % de victoires.
+- **Simulation :** environ 86 PV et 36 % de victoires. Après correction du bug (21 décembre, 100 parties à 4 joueurs) : 89 à 92 PV, 39 à 43 % de victoires, au-dessus de l'équilibre (25 %) ; dans le simulateur de l'app, avec les 10 dieux, 30 %.
 - **Règle de l'auteur :** tous les Événements coûtent au moins 2.
 - Deck en annexe A.
 

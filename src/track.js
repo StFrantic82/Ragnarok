@@ -56,7 +56,7 @@ function layoutSide(A){const me=S.ps[0],sc=score(me),yb=document.getElementById(
  const side=document.createElement('div');side.className='side';
  side.innerHTML=`<div style="font:700 10px system-ui;letter-spacing:.12em;color:var(--mu)">YOU</div><div style="font-size:20px;font-weight:800">${esc(me.n)} · ${sc.t} VP</div><div class=m style="font-size:12px">cards ${sc.a} · creatures ${sc.b} · worlds ${sc.w} · scoring ${sc.d}${S.lk?' · Loki '+(sc.l||0):''}</div>${me.inv?`<div style="margin-top:4px;background:rgba(74,138,58,.15);border:1px solid #4a8a3a;border-radius:8px;padding:3px 8px;font-size:13px">🌾 Invested on Freyr: <b>${me.inv}</b> → <b>${me.inv*(1+invMult(me))}</b> Heroes at the end of your turn</div>`:''}
   <div style="margin-top:8px">${g(['Character','Item','Event','Banished'])}${g(['Giant','Undead','Beast','Elite','World'])}${g(['Glory','Animal','Warrior','Destiny','Artefact','Equipment'])}</div>
-  ${H('VALHALLA',me.v.filter(c=>!c._tmp).length+' card'+(me.v.filter(c=>!c._tmp).length>1?'s':''))}${rows(me.v.filter(c=>!c._tmp),c=>IMG[c.d+'|'+c.n],CARDAR,0.195)}
+  ${H('VALHALLA',me.v.filter(c=>!(typeof isTmp=='function'&&isTmp(me,c))).length+' card'+(me.v.filter(c=>!(typeof isTmp=='function'&&isTmp(me,c))).length>1?'s':''))}${rows(me.v.filter(c=>!(typeof isTmp=='function'&&isTmp(me,c))),c=>IMG[c.d+'|'+c.n],CARDAR,0.195)}
   ${H('CREATURES',me.cr.length+' defeated · '+sc.b+' VP')}${rows(me.cr,c=>CIMG[c.n+'|'+c.vp+'|'+(c.sub||'')],CARDAR,0.195)}
   ${S.lk?H('🐍 LOKI',(me.lk||[]).length+' defeated · '+(sc.l||0)+' VP')+rows(me.lk||[],c=>IMG['Loki|'+c.n],CARDAR,0.195):''}
   ${H('WORLDS',me.ws.length+' saved · '+sc.w+' VP')}${rows(me.ws,w=>IMG['W|'+w.n],1,0.2)}

@@ -13,8 +13,8 @@ function simOne(gods,np){ // gods: [g0,g1] pour un matchup, ou null pour des die
   S.spect=true;S.simu=true;S.ps.forEach(p=>{p.human=false;autoFsetup(p)});
   let k=0;while(S.phase!='end'&&k++<30)pick(-1);
   const r=S.ps.map(p=>{const s=score(p),K={};SIMK.forEach(k=>{try{K[k]=cnt(p,k)}catch(e){K[k]=0}});
-   return{n:p.n,t:s.t,sa:s.a,sb:s.b,sw:s.w,sd:s.d,sl:s.l||0,h:p.h,gain:p.h-(p.h0||0)+(p.spent||0),cr:p.cr.length,ws:p.ws.length,v:p.v.filter(c=>!c._tmp).length,lk:(p.lk||[]).length,mull:!!p.mull,mr:((S.ev||[]).find(e=>e.a=='mulligan'&&e.p==p.n)||{}).rd||0,K,
-    V:p.v.filter(c=>!c._tmp).map(c=>c.n),B:(p.ban||[]).map(c=>c.n),CR:p.cr.map(c=>c.n+'|'+c.vp+'|'+(c.sub||'')),WS:p.ws.map(w=>w.n),LK:(p.lk||[]).map(c=>c.n)}});
+   return{n:p.n,t:s.t,sa:s.a,sb:s.b,sw:s.w,sd:s.d,sl:s.l||0,h:p.h,gain:p.h-(p.h0||0)+(p.spent||0),cr:p.cr.length,ws:p.ws.length,v:p.v.filter(c=>!(typeof isTmp=='function'&&isTmp(p,c))).length,lk:(p.lk||[]).length,mull:!!p.mull,mr:((S.ev||[]).find(e=>e.a=='mulligan'&&e.p==p.n)||{}).rd||0,K,
+    V:p.v.filter(c=>!(typeof isTmp=='function'&&isTmp(p,c))).map(c=>c.n),B:(p.ban||[]).map(c=>c.n),CR:p.cr.map(c=>c.n+'|'+c.vp+'|'+(c.sub||'')),WS:p.ws.map(w=>w.n),LK:(p.lk||[]).map(c=>c.n)}});
   const ord=[...r].sort((a,b)=>b.t-a.t||b.h-a.h);out={r,win:S.lokiWin?null:ord[0].n,loki:!!S.lokiWin,lk:!!S.lk,top:ord[0].t,margin:ord[0].t-(ord[1]?ord[1].t:0),tie:!!(ord[1]&&ord[1].t==ord[0].t)};
  }catch(e){out={err:String(e)}}finally{S=saveS;R=saveR;LOKI_ON=saveL}
  return out}
