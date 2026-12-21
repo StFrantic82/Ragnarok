@@ -208,17 +208,23 @@ Version du jeu : Odin 4, Baldr 4, Freyr 2 Héros. Environ 300 parties par dieu e
 - **Mesures du 21 décembre (4 joueurs, 100 parties par réglage) :** sans Héros au pouvoir et avec les premiers effets, 0 à 2 % de victoires (économie trop faible) ; les Pommes plantées valaient trop (Brunnakr 26 PV) ; croquer était toujours moins bon. Avec les valeurs ci-dessus et +2 Héros au pouvoir : 21 à 28 % (équilibre 25 %).
 - **Mesure de référence (300 parties par ligne, réglages par défaut `IDK.hero=2`, `IDK.eat=1.3`) :** 4 joueurs 28 % (équilibre 25 %), 3 joueurs 33 % (33 %), 2 joueurs 55 % (50 %). Environ 90 PV, comme les autres dieux. Brunnakr environ 16 PV avec 3,8 Pommes plantées. PV moyens d'une Pomme plantée : Vigor 5,5 et Wisdom 5,5, Renewal 4,2, Youth 3,1 et Grace 2,8 (ces deux-là pourraient monter).
 
-**Njörd** (lieu de score : Nóatún) : 4 P / 5 O / 3 É
-- Nerthus (P), Hœnir (P, Gloire), The Sailors (P, Guerrier), The Fishermen (P, Animal)
-- Fisherman's Net (O, Équipement), Wind Sail (O), Amber Treasure (O, Artefact), Seagull Feather (O, Animal), Longship (O, Guerrier)
-- The Vanir Hostages (É), Chosen by the Feet (É), Calming the Waves (É)
+**Njörd, God of the Sea : conçu le 21 décembre, codé hors de l'app (`njord.js`, moteur et IA), mesuré.**
+- **Pouvoir, Tides :** +2 Héros, puis déplacer 1 Créature d'un côté à l'autre du Monde, dans la même rangée (la Créature extérieure d'un côté devient la Créature extérieure de l'autre). Si un côté devient vide, le Monde est libéré, comme après un combat. **Départ : 3 Héros.**
+- **Carte de score Nóatún :** 4 PV par paire Monde protégé + Créature Élite vaincue.
+- **Deck** (4 P / 5 O / 3 É, tags Gloire 1, Guerrier 2, Animal 2, Équipement 1, Artefact 1, coûts 28) : Nerthus (P, 3, bonus Monde, 2 PV/Monde, +1 Héros +1/Monde) ; Hœnir (P, Gloire, 2, bonus Gloire, 3 PV, +2 Héros) ; The Sailors (P, Guerrier, 3, bonus Attaque, 2 PV/Guerrier, +1 Héros +1/Guerrier) ; The Fishermen (P, Animal, 2, bonus Bête, 2 PV/Animal, +1 Héros +1/Bête) ; Fisherman's Net (O, Équipement, 2, bonus Bête, 3 PV, +1 Héros + 1 Marée) ; Wind Sail (O, 1, Déverrouillage, 2 PV, +1 Héros + 1 Marée) ; Amber Treasure (O, Artefact, 4, 2 PV/Artefact, +2 Héros) ; Seagull Feather (O, Animal, 1, bonus Monde, 2 PV, +1 Héros +1/Animal) ; Longship (O, Guerrier, 3, bonus Élite, 2 PV/Élite, +1 Attaque) ; The Vanir Hostages (É, 2, bonus Personnage, 2 PV/Personnage, +1 Héros +1/Personnage) ; Chosen by the Feet (É, 2, bonus Mort-vivant, 4 PV, +2 Héros) ; Calming the Waves (É, 3, bonus Monde, 2 PV/Monde, ce tour-ci protéger un Monde coûte 2 de moins).
+- **IA (`NJK`) :** une Marée libère un Monde si Njörd peut le protéger, sinon découvre une Créature intéressante ; elle évite de libérer un Monde qu'elle ne peut pas payer.
+- **Mesures du 21 décembre** (adversaires tirés parmi les autres dieux, sans Bragi) : 4 joueurs 21 % sur 200 parties (équilibre 25 %), 3 joueurs 36,5 % (33 %), 2 joueurs 48 % (50 %). Environ 88 à 90 PV, 3,9 Mondes protégés, Nóatún environ 10 PV.
 
-**Skaði** (lieu de score : Thrymheim) : 5 P / 2 O / 5 É
-- Thjazi (P, Animal), Ullr (P, Guerrier), Mountain Hunters (P, Guerrier), Snow Skiers (P), Sæmingr (P, Gloire)
-- Bow of Skaði (O, Équipement), Skis (O, Équipement)
-- Thjazi's Eyes (É), Skaði's Revenge (É, Guerrier), Loki's Goat Rope (É), Marriage with Njörd (É), Return to the Mountains (É)
+**Skaði, Goddess of the Hunt : conçue le 21 décembre, codée hors de l'app (`skadi.js`, moteur et IA), mesurée et rééquilibrée.**
+- **Pièges :** 4 cartes à côté de son deck (sa réserve). **Pouvoir, The Hunt :** poser 1 Piège, face visible, sur n'importe quelle Créature du plateau (aucun Héros). **Départ : 2 Héros.**
+- **Créature piégée :** force −1 pour Skaði seulement (les autres la combattent normalement). Quand Skaði la bat, le Piège se déclenche. **Si la Créature quitte le jeu sans être battue par Skaði (un autre joueur la bat…), Skaði gagne 1 Héros** (demande de l'auteur). Dans tous les cas, le Piège revient dans sa réserve.
+- **Les 4 Pièges :** Pit Trap (force −2 au lieu de −1) ; Snare (+1 Attaque quand il se déclenche) ; Spiked Trap (la Créature piégée est attaquable même si une autre est devant elle ; remplace « +3 PV », jugé sans intérêt par l'auteur) ; Bait (+1 Héros, puis poser aussitôt un autre Piège).
+- **Carte de score Thrymheim :** 2 PV par Créature vaincue de force différente (idée de l'auteur).
+- **Deck** (5 P / 2 O / 5 É, tags Animal 1, Guerrier 3, Gloire 1, Équipement 2, coûts 30, tous les Événements coûtent au moins 2) : Thjazi (P, Animal, 4, bonus Géant, 2 PV/Géant, +1 Héros +1/Géant) ; Ullr (P, Guerrier, 3, bonus Attaque, 2 PV/Guerrier, +2 Héros) ; Mountain Hunters (P, Guerrier, 3, bonus Bête, 2 PV/Bête, +1 Héros +1 par Créature piégée) ; Snow Skiers (P, 2, Déverrouillage, 3 PV, +1 Héros +1/Équipement) ; Sæmingr (P, Gloire, 2, bonus Gloire, 2 PV/Gloire, +2 Héros) ; Bow of Skaði (O, Équipement, 3, bonus Élite, 2 PV/Élite, +1 Attaque) ; Skis (O, Équipement, 1, bonus Monde, 2 PV/Monde, +1 Héros, déplacer 1 de ses Pièges) ; Thjazi's Eyes (É, 2, bonus Personnage, 4 PV, +1 Héros, poser 1 Piège de plus) ; Skaði's Revenge (É, Guerrier, 3, bonus Attaque, 3 PV/Élite, +1 Attaque) ; Loki's Goat Rope (É, 2, bonus Mort-vivant, 3 PV, +2 Héros) ; Marriage with Njörd (É, 2, bonus Monde, 2 PV/Personnage, +1 Héros +1/Personnage) ; Return to the Mountains (É, 3, bonus Géant, 2 PV/Géant, reprendre ses Pièges posés et les reposer).
+- **Code :** chaque Créature reçoit un numéro à la création (`c.id`) ; les Pièges posés sont listés dans `p.trB` ({k, id}), la réserve dans `p.trS` ; réduction de force par le crochet `crAdj` ajouté à `crCost` dans `base.html` ; Spiked Trap via `acc` ; IA de pose dans `place` (réglages `SKK`).
+- **Mesures du 21 décembre :** la première version (pouvoir +2 Héros, Pièges à −2, Pit Trap +2 Héros, départ 3) gagnait 72 % des parties à 4 joueurs (122 PV). Version retenue : 4 joueurs 23 % sur 300 parties (équilibre 25 %), 3 joueurs 33,5 % (33 %), 2 joueurs 52,5 % (50 %). Environ 90 PV, 8 Créatures vaincues, Thrymheim environ 11 PV.
 
-Pour Iðunn, Njörd et Skaði, il reste à définir les coûts, bonus, PV et effets, ainsi que le pouvoir, la carte de score et les Héros de départ. Pistes de thème : Iðunn la récupération de cartes (défausse et bannies), Njörd les Mondes, Skaði la chasse aux Créatures.
+**Mesures :** `python3 src/mkengine.py`, puis `node src/simN.js 300 4 Skadi` (ou Njord ; `simI.js` pour Iðunn). `njord.js` et `skadi.js` sont dans `engine.js` mais **pas** dans `build.py`.
 
 ---
 

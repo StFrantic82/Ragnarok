@@ -207,7 +207,7 @@ function cc(p,base,at,type){let d=0;const hs=at.some(x=>x&&!['Character','Item',
  p.v.forEach(c=>c.bon.forEach(b=>{const m=c.dbl?2:1;if(at.includes(b))d+=m;if(b=='Rb'&&hs)d+=m}));if(hs)d+=p.trb;
  if(type=='cr'){if(p.g=='thor'&&at.includes('Elite'))d+=cnt(p,'Equipment');if(p.g=='tyr')d+=cnt(p,at[0])}
  return Math.max(0,base-d)}
-const cardCost=(p,c)=>cc(p,c.cost,[c.t,...(c.sub||'').split('+')],'v'),crCost=(p,c)=>cc(p,c.cost,[c.t,c.e?'Elite':'',c.sub],'cr');
+const cardCost=(p,c)=>cc(p,c.cost,[c.t,...(c.sub||'').split('+')],'v'),crCost=(p,c)=>Math.max(0,cc(p,c.cost,[c.t,c.e?'Elite':'',c.sub],'cr')-(typeof crAdj=='function'?crAdj(p,c):0));
 const wCost=(p,w)=>{const s=w.k.reduce((a,k)=>a+cnt(p,k),0),d=99-cc(p,99,['World',w.sub],'w');return Math.max(0,w.need-d-s)+(typeof lokiW=='function'?lokiW():0)};
 const log=t=>{S.log.unshift(t)};
 function newGame(me,nAI,fixed){const dn=Object.keys(DK),others=shuf(dn.filter(d=>d!=me)),names=fixed&&fixed.length?fixed:[me,...others.slice(0,nAI)];
